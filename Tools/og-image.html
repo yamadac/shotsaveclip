@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- Source of docs/images/og.png, the picture shown when the page is shared. To regenerate (1200 x 630):
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+       --window-size=1200,630 --screenshot=docs/images/og.png Tools/og-image.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; }
+  body {
+    width: 1200px; height: 630px; box-sizing: border-box; padding: 76px 84px;
+    background: #F6F4EF; color: #21201E;
+    font-family: -apple-system, "Helvetica Neue", "Hiragino Sans", sans-serif;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 22px; font-size: 40px; font-weight: 700; }
+  .brand img { width: 84px; height: 84px; }
+  h1 { margin: 0; font-size: 82px; line-height: 1.12; letter-spacing: -0.02em; }
+  h1 em { font-style: normal; color: #B85C42; }
+  .ja { margin: 22px 0 0; font-size: 34px; color: #6B6862; }
+  .row { display: flex; align-items: center; gap: 20px; }
+  .key {
+    min-width: 72px; height: 72px; display: inline-flex; align-items: center; justify-content: center;
+    background: #FFFFFF; border: 1.500px solid #E4E0D8; border-radius: 16px;
+    box-shadow: 0 2px 0 rgba(33, 32, 30, 0.14); font-size: 32px; font-weight: 500;
+  }
+  .arrow { color: #726E67; font-size: 34px; margin: 0 6px; }
+  .chip {
+    display: inline-flex; align-items: center; height: 72px; padding: 0 28px;
+    background: #FFFFFF; border: 1.500px solid #E4E0D8; border-radius: 16px;
+    font-size: 28px; font-weight: 600;
+  }
+  .plus { color: #B85C42; font-size: 34px; font-weight: 600; }
+  .note { margin-left: auto; font-size: 24px; color: #726E67; }
+</style>
+</head>
+<body>
+  <div class="brand"><img src="../docs/images/icon.png" alt="">ShotSaveClip</div>
+  <div>
+    <h1>One shortcut.<br>Saved <em>and</em> copied.</h1>
+    <p class="ja">ショートカット1つで、スクリーンショットを保存しながらコピー。</p>
+  </div>
+  <div class="row">
+    <span class="key">⇧</span><span class="key">⌘</span><span class="key">2</span>
+    <span class="arrow">→</span>
+    <span class="chip">PNG file</span><span class="plus">+</span><span class="chip">Clipboard</span>
+    <span class="note">Free · macOS 13+</span>
+  </div>
+</body>
+</html>

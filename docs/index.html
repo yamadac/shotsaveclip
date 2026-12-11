@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShotSaveClip — save and copy a screenshot with one shortcut</title>
+<meta name="description" content="A tiny, free menu bar app for macOS. One shortcut saves an area screenshot to a folder and copies it to the clipboard at the same time.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" href="images/icon.png">
+<link rel="canonical" href="https://yamadac.github.io/shotsaveclip/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ShotSaveClip">
+<meta property="og:title" content="ShotSaveClip — save and copy a screenshot with one shortcut">
+<meta property="og:description" content="A tiny, free menu bar app for macOS. One shortcut saves an area screenshot to a folder and copies it to the clipboard at the same time.">
+<meta property="og:url" content="https://yamadac.github.io/shotsaveclip/">
+<meta property="og:image" content="https://yamadac.github.io/shotsaveclip/images/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --paper: #F6F4EF;
+    --card: #FFFFFF;
+    --ink: #21201E;
+    --muted: #6B6862;
+    --faint: #726E67;
+    --line: #E4E0D8;
+    --accent: #B85C42;
+    --accent-soft: #CC785C;
+    --link: #A9513A;
+    --on-accent: #FFFFFF;
+    --tint: rgba(204, 120, 92, 0.10);
+    --shadow: 0 1px 2px rgba(33, 32, 30, 0.05), 0 12px 32px rgba(33, 32, 30, 0.08);
+    --key-shadow: 0 1px 0 rgba(33, 32, 30, 0.14);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #1D1C1A;
+      --card: #282725;
+      --ink: #ECEAE4;
+      --muted: #A8A49C;
+      --faint: #9C988F;
+      --line: #3A3835;
+      --accent: #E08B6E;
+      --accent-soft: #E08B6E;
+      --link: #E08B6E;
+      --on-accent: #1D1C1A;
+      --tint: rgba(224, 139, 110, 0.12);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+      --key-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* The language button is the one element written in the other language on purpose. */
+  :root[data-lang="en"] body [lang="ja"]:not(.lang),
+  :root[data-lang="ja"] body [lang="en"]:not(.lang) { display: none !important; }
+
+  a { color: var(--link); text-underline-offset: 3px; }
+  code {
+    font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: var(--tint);
+    border-radius: 5px;
+    padding: 0.1em 0.4em;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  /* header */
+  header .wrap { display: flex; align-items: center; gap: 12px; padding-top: 22px; padding-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; }
+  .brand img { width: 34px; height: 34px; }
+  header nav { margin-left: auto; display: flex; align-items: center; gap: 18px; font-size: 15px; }
+  header nav a { color: var(--muted); text-decoration: none; }
+  header nav a:hover { color: var(--ink); }
+  .lang {
+    font: inherit; color: var(--muted); cursor: pointer;
+    background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+  }
+  .lang:hover { color: var(--ink); border-color: var(--faint); }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 56px; align-items: center; padding-top: 48px; padding-bottom: 72px; }
+  h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 20px; }
+  :root[data-lang="ja"] h1 { letter-spacing: 0; line-height: 1.3; font-size: clamp(30px, 4.4vw, 46px); }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lead { font-size: 19px; color: var(--muted); margin: 0 0 30px; max-width: 34em; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+  .button {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--accent); color: var(--on-accent);
+    font-weight: 600; font-size: 17px; text-decoration: none;
+    padding: 13px 24px; border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(33, 32, 30, 0.2);
+  }
+  .button:hover { filter: brightness(1.06); }
+  .button svg { width: 18px; height: 18px; }
+  .quiet { color: var(--muted); font-size: 15px; }
+  .meta { margin-top: 16px; font-size: 14px; color: var(--faint); }
+
+  .window { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; max-width: 440px; margin-left: auto; }
+  .window .bar { display: flex; gap: 7px; padding: 12px 14px 0; }
+  .window .bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--line); }
+  .window .bar i:first-child { background: #EC6A5E; }
+  .window img { display: block; width: 100%; height: auto; }
+
+  /* sections */
+  section { padding: 64px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 28px; line-height: 1.3; letter-spacing: -0.01em; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 36px; max-width: 40em; }
+
+  /* flow */
+  .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1.25fr; gap: 18px; align-items: stretch; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; }
+  .panel .label { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--faint); margin-bottom: 16px; }
+  :root[data-lang="ja"] .panel .label { letter-spacing: 0.08em; }
+  .panel .stage { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 112px; }
+  .arrow { align-self: center; color: var(--faint); }
+  .arrow svg { width: 22px; height: 22px; display: block; }
+  .keys { display: flex; gap: 8px; }
+  .key {
+    min-width: 46px; height: 46px; padding: 0 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    box-shadow: var(--key-shadow);
+    font-size: 20px; font-weight: 500;
+  }
+  .select { position: relative; width: 150px; height: 96px; margin-bottom: 14px; border: 1.5px dashed var(--accent-soft); border-radius: 4px; background: var(--tint); }
+  .select::before, .select::after { content: ""; position: absolute; background: var(--ink); }
+  .select::before { right: -11px; bottom: -1px; width: 21px; height: 1.5px; }
+  .select::after { right: -1px; bottom: -11px; width: 1.5px; height: 21px; }
+  .select span { position: absolute; right: 14px; bottom: -26px; font: 11px ui-monospace, Menlo, monospace; color: var(--faint); }
+  .results { width: 100%; display: grid; gap: 10px; }
+  .result { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; }
+  .result svg { flex: none; width: 22px; height: 22px; color: var(--accent); }
+  .result b { display: block; font-size: 15px; line-height: 1.35; }
+  .result small { display: block; font-size: 13px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+
+  /* features */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .feature { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .feature h3 { font-size: 17px; margin: 0 0 6px; }
+  .feature p { margin: 0; font-size: 15px; color: var(--muted); }
+
+  /* install */
+  .steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 18px; }
+  .steps > li { counter-increment: step; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 22px 22px 68px; position: relative; }
+  .steps > li::before {
+    content: counter(step); position: absolute; left: 22px; top: 22px;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--tint); color: var(--link); font-weight: 700; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .steps h3 { font-size: 17px; margin: 2px 0 6px; }
+  .steps p { margin: 0; font-size: 15px; color: var(--muted); }
+  .steps p + p { margin-top: 8px; }
+  .steps strong { color: var(--ink); font-weight: 600; }
+  .mock { margin-top: 16px; max-width: 520px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); font-size: 13px; }
+  .mock .path { padding: 9px 14px; color: var(--faint); border-bottom: 1px solid var(--line); }
+  .mock .row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .mock .row span { flex: 1; color: var(--muted); }
+  .mock .pill { flex: none; border: 1px solid var(--accent-soft); color: var(--link); background: var(--card); border-radius: 7px; padding: 4px 12px; font-weight: 600; }
+  .mock .toggle { flex: none; width: 36px; height: 21px; border-radius: 999px; background: var(--accent-soft); position: relative; }
+  .mock .toggle::after { content: ""; position: absolute; right: 2px; top: 2px; width: 17px; height: 17px; border-radius: 50%; background: #FFFFFF; }
+  .mock .caption { padding: 0 14px 10px; color: var(--faint); font-size: 12px; }
+
+  /* notes */
+  .notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 40px; }
+  .notes h3 { font-size: 17px; margin: 0 0 6px; }
+  .notes p { margin: 0; font-size: 15px; color: var(--muted); }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0 56px; font-size: 14px; color: var(--faint); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 24px; padding-bottom: 56px; }
+    .window { margin: 0 auto; }
+    .flow { grid-template-columns: 1fr; }
+    .arrow { transform: rotate(90deg); justify-self: center; }
+    .grid { grid-template-columns: 1fr; }
+    .notes { grid-template-columns: 1fr; }
+    section { padding: 48px 0; }
+  }
+  @media (max-width: 480px) {
+    body { font-size: 16px; }
+    header nav .source { display: none; }
+    .steps > li { padding: 62px 18px 18px; }
+    .steps > li::before { left: 18px; top: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="./"><img src="images/icon.png" alt="" width="34" height="34">ShotSaveClip</a>
+    <nav>
+      <a class="source" href="https://github.com/yamadac/shotsaveclip">GitHub</a>
+      <button class="lang" type="button" id="lang-switch" lang="ja">日本語</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1 lang="en">One shortcut.<br>Saved <em>and</em> copied.</h1>
+      <h1 lang="ja">ショートカット1つで、<br>保存<em>と</em>コピーを同時に。</h1>
+      <p class="lead" lang="en">macOS makes you choose: save an area screenshot to a file, or copy it to the clipboard. ShotSaveClip does both in one go, so you can paste right away and still find the file later.</p>
+      <p class="lead" lang="ja">macOS では、範囲を選んだスクリーンショットを「保存する」か「コピーする」かのどちらかしか選べません。ShotSaveClip は1回の操作で両方を行います。すぐに貼り付けられて、ファイルもあとから探せます。</p>
+      <div class="actions">
+        <a class="button" href="https://github.com/yamadac/shotsaveclip/releases/latest/download/ShotSaveClip.dmg">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 9l4.5 4.5L14.500 9M4 17h12"/></svg>
+          <span lang="en">Download for Mac</span><span lang="ja">Mac 用をダウンロード</span>
+        </a>
+        <a class="quiet" href="#install"><span lang="en">How to install</span><span lang="ja">入れ方を見る</span></a>
+      </div>
+      <p class="meta" lang="en">Free and open source (MIT) · macOS 13 or later · Apple silicon and Intel · about 2 MB</p>
+      <p class="meta" lang="ja">無料・オープンソース（MIT）／macOS 13 以降／Apple シリコンと Intel／約 2 MB</p>
+    </div>
+    <div class="window">
+      <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+      <picture lang="en">
+        <source srcset="images/settings-en-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="images/settings-en.png" width="880" height="870" alt="The ShotSaveClip settings window: shortcut, folder, open at login, and the Screen Recording permission">
+      </picture>
+      <picture lang="ja">
+        <source srcset="images/settings-ja-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="images/settings-ja.png" width="880" height="870" alt="ShotSaveClip の設定画面。ショートカット、保存先、ログイン時に起動、画面収録の許可">
+      </picture>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2 lang="en">Press once, get both</h2>
+      <h2 lang="ja">1回押すだけで、両方そろいます</h2>
+      <p class="sub" lang="en">It uses the capture screen that macOS already has, so there is nothing new to learn. The crosshair appears at once.</p>
+      <p class="sub" lang="ja">撮影には macOS 標準の画面をそのまま使うので、新しく覚える操作はありません。十字カーソルはすぐに出ます。</p>
+      <div class="flow">
+        <div class="panel">
+          <div class="label"><span lang="en">1 · Press</span><span lang="ja">1 · 押す</span></div>
+          <div class="stage"><div class="keys" role="img" aria-label="Shift Command 2"><span class="key">⇧</span><span class="key">⌘</span><span class="key">2</span></div></div>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h14M12.500 5.500 18 11l-5.500 5.500"/></svg></div>
+        <div class="panel">
+          <div class="label"><span lang="en">2 · Drag</span><span lang="ja">2 · ドラッグする</span></div>
+          <div class="stage"><div class="select" aria-hidden="true"><span>640 × 410</span></div></div>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h14M12.500 5.500 18 11l-5.500 5.500"/></svg></div>
+        <div class="panel">
+          <div class="label"><span lang="en">3 · Done</span><span lang="ja">3 · 完了</span></div>
+          <div class="stage">
+            <div class="results">
+              <div class="result">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.500A1.500 1.500 0 0 1 4.500 6h4.300l2 2.200h8.700A1.500 1.500 0 0 1 21 9.700v8.800a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 18.500z"/></svg>
+                <div>
+                  <b lang="en">Saved as a PNG</b><b lang="ja">PNG で保存</b>
+                  <small lang="en">Screenshot 2026-12-11 at 09.30.15.png</small><small lang="ja">スクリーンショット 2026-12-11 09.30.15.png</small>
+                </div>
+              </div>
+              <div class="result">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="5" y="4.500" width="14" height="16.500" rx="2"/><path d="M9 4.500V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v.500M9 11h6M9 15h4"/></svg>
+                <div>
+                  <b lang="en">Copied as an image</b><b lang="ja">画像としてコピー</b>
+                  <small lang="en">Paste with ⌘V (Ctrl+V in terminal apps)</small><small lang="ja">⌘V で貼り付け（ターミナルのアプリでは Ctrl+V）</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2 lang="en">Small on purpose</h2>
+      <h2 lang="ja">小さく、じゃまをしない道具です</h2>
+      <p class="sub" lang="en">It does one thing. No editor, no cloud, no account.</p>
+      <p class="sub" lang="ja">できることは1つだけです。編集機能も、クラウドも、アカウント登録もありません。</p>
+      <div class="grid">
+        <div class="feature">
+          <h3 lang="en">Your own shortcut</h3><h3 lang="ja">ショートカットは自由に</h3>
+          <p lang="en">Change it in Settings. If the keys clash with macOS or a common app command, it tells you before you find out the hard way.</p>
+          <p lang="ja">設定画面で変えられます。macOS やよく使われるアプリの操作と重なるときは、その場で知らせます。</p>
+        </div>
+        <div class="feature">
+          <h3 lang="en">The capture you know</h3><h3 lang="ja">いつもの撮影画面</h3>
+          <p lang="en">Drag for an area, press Space for a window, Esc to cancel. It is the standard macOS crosshair.</p>
+          <p lang="ja">ドラッグで範囲、スペースでウインドウ、esc で取り消し。macOS 標準の十字カーソルです。</p>
+        </div>
+        <div class="feature">
+          <h3 lang="en">Files that stay put</h3><h3 lang="ja">上書きしない保存</h3>
+          <p lang="en">Pick any folder. Names follow the macOS pattern, and an existing file is never overwritten.</p>
+          <p lang="ja">保存先は選べます。ファイル名は macOS と同じ形で、同じ名前があっても上書きしません。</p>
+        </div>
+        <div class="feature">
+          <h3 lang="en">A real image on the clipboard</h3><h3 lang="ja">画像そのものをコピー</h3>
+          <p lang="en">Not a file path: the picture itself. It pastes into chats, documents and AI coding tools in the terminal.</p>
+          <p lang="ja">ファイルの場所ではなく、画像そのものです。チャット、資料、ターミナルの AI コーディングツールにそのまま貼れます。</p>
+        </div>
+        <div class="feature">
+          <h3 lang="en">Always there</h3><h3 lang="ja">いつでも使える</h3>
+          <p lang="en">It lives in the menu bar and opens at login, so the shortcut just works after a restart.</p>
+          <p lang="ja">メニューバーに常駐し、ログイン時に起動します。再起動のあともショートカットがそのまま使えます。</p>
+        </div>
+        <div class="feature">
+          <h3 lang="en">Nothing leaves your Mac</h3><h3 lang="ja">外に何も送りません</h3>
+          <p lang="en">No network access, no analytics, no account. The source code is public, so you can check.</p>
+          <p lang="ja">通信も、利用状況の収集もありません。ソースコードを公開しているので、確かめられます。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2 lang="en">Install</h2>
+      <h2 lang="ja">入れ方</h2>
+      <p class="sub" lang="en">About two minutes. Steps 2 and 3 are needed only the first time.</p>
+      <p class="sub" lang="ja">2分ほどで終わります。2と3は、最初の1回だけです。</p>
+      <ol class="steps">
+        <li>
+          <h3 lang="en">Download and move it to Applications</h3>
+          <h3 lang="ja">ダウンロードして、アプリケーションに入れる</h3>
+          <p lang="en"><a href="https://github.com/yamadac/shotsaveclip/releases/latest/download/ShotSaveClip.dmg">Download ShotSaveClip.dmg</a>, open it, and drag ShotSaveClip onto the Applications folder.</p>
+          <p lang="ja"><a href="https://github.com/yamadac/shotsaveclip/releases/latest/download/ShotSaveClip.dmg">ShotSaveClip.dmg をダウンロード</a>して開き、ShotSaveClip をアプリケーションフォルダにドラッグします。</p>
+        </li>
+        <li>
+          <h3 lang="en">Open it, then allow it once in System Settings</h3>
+          <h3 lang="ja">開いてから、システム設定で1回だけ許可する</h3>
+          <p lang="en">Open ShotSaveClip from Applications. macOS shows a warning and does not open it, because this free app has not gone through Apple's paid notarization. Close the warning, then go to <strong>System Settings › Privacy &amp; Security</strong>, scroll down to <strong>Security</strong>, and click <strong>Open Anyway</strong>. Enter your password when asked.</p>
+          <p lang="ja">アプリケーションから ShotSaveClip を開きます。無料で公開している個人のアプリで、Apple の有料の公証を受けていないため、macOS の警告が出て開けません。警告を閉じてから、<strong>システム設定 › プライバシーとセキュリティ</strong> を開き、下のほうの <strong>「セキュリティ」</strong> にある <strong>「このまま開く」</strong> を押します。聞かれたらパスワードを入力します。</p>
+          <p lang="en">The button appears for about an hour after you try to open the app. On macOS 27 it is labelled Open first, then Open Anyway. <a href="https://support.apple.com/guide/mac-help/mh40616/mac">Apple's guide</a></p>
+          <p lang="ja">このボタンは、アプリを開こうとしてから約1時間だけ表示されます。macOS 27 では、先に「開く」を押してから「このまま開く」を押します。<a href="https://support.apple.com/ja-jp/guide/mac-help/mh40616/mac">Apple の説明</a></p>
+          <div class="mock" aria-hidden="true">
+            <div class="path"><span lang="en">System Settings › Privacy &amp; Security › Security</span><span lang="ja">システム設定 › プライバシーとセキュリティ › セキュリティ</span></div>
+            <div class="row"><span>ShotSaveClip</span><div class="pill"><span lang="en">Open Anyway</span><span lang="ja">このまま開く</span></div></div>
+            <div class="caption"><span lang="en">Illustration. The wording differs a little between macOS versions.</span><span lang="ja">イメージ図です。文言は macOS のバージョンで少し異なります。</span></div>
+          </div>
+        </li>
+        <li>
+          <h3 lang="en">Allow Screen Recording</h3>
+          <h3 lang="ja">画面収録を許可する</h3>
+          <p lang="en">The settings window opens. Click <strong>Grant Access…</strong> and turn on ShotSaveClip in the list. If macOS asks, let it quit and reopen the app. This is the only permission it needs; macOS requires it for any app that takes screenshots.</p>
+          <p lang="ja">設定画面が開きます。<strong>「許可する…」</strong> を押し、一覧で ShotSaveClip をオンにします。macOS に聞かれたら、アプリを開き直します。必要な許可はこれだけです。スクリーンショットを撮るアプリには、macOS がこの許可を求めます。</p>
+          <div class="mock" aria-hidden="true">
+            <div class="path"><span lang="en">System Settings › Privacy &amp; Security › Screen Recording</span><span lang="ja">システム設定 › プライバシーとセキュリティ › 画面収録</span></div>
+            <div class="row"><span>ShotSaveClip</span><div class="toggle"></div></div>
+            <div class="caption"><span lang="en">Illustration. The wording differs a little between macOS versions.</span><span lang="ja">イメージ図です。文言は macOS のバージョンで少し異なります。</span></div>
+          </div>
+        </li>
+        <li>
+          <h3 lang="en">Press ⇧⌘2 and drag</h3>
+          <h3 lang="ja">⇧⌘2 を押して、ドラッグする</h3>
+          <p lang="en">The screenshot is saved and copied. The first time, macOS may ask whether ShotSaveClip can use the folder it saves to; allow it. To change the shortcut or the folder, choose <strong>Settings…</strong> from the menu bar icon.</p>
+          <p lang="ja">スクリーンショットが保存され、コピーされます。初回は、保存先のフォルダを使ってよいか macOS に聞かれることがあるので、許可してください。ショートカットや保存先を変えるときは、メニューバーのアイコンから <strong>「設定…」</strong> を選びます。</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2 lang="en">Good to know</h2>
+      <h2 lang="ja">知っておいてほしいこと</h2>
+      <p class="sub" lang="en">A few honest limits, and how to remove it.</p>
+      <p class="sub" lang="ja">できないことと、やめ方です。</p>
+      <div class="notes">
+        <div>
+          <h3 lang="en">Clashes it cannot see</h3><h3 lang="ja">検出できない重なり</h3>
+          <p lang="en">macOS gives no way to list the shortcuts other apps have registered. If another app uses the same keys, both run, which is how you notice.</p>
+          <p lang="ja">ほかのアプリが登録したショートカットの一覧を得る手段が、macOS にはありません。同じキーを別のアプリも使っていると、両方が動きます（それで気づけます）。</p>
+        </div>
+        <div>
+          <h3 lang="en">⇧⌘3, ⇧⌘4 and ⇧⌘5</h3><h3 lang="ja">⇧⌘3・⇧⌘4・⇧⌘5</h3>
+          <p lang="en">macOS takes these first. To use one, turn it off under System Settings › Keyboard › Keyboard Shortcuts › Screenshots, then record it.</p>
+          <p lang="ja">これらは macOS が先に受け取ります。使いたいときは、システム設定 › キーボード › キーボードショートカット › スクリーンショット でオフにしてから、設定画面で登録してください。</p>
+        </div>
+        <div>
+          <h3 lang="en">Removing it</h3><h3 lang="ja">やめるとき</h3>
+          <p lang="en">Choose Quit from the menu bar icon and move the app to the Trash. That is all there is.</p>
+          <p lang="ja">メニューバーのアイコンから終了し、アプリをゴミ箱に入れてください。それだけです。</p>
+        </div>
+        <div>
+          <h3 lang="en">Support</h3><h3 lang="ja">サポートについて</h3>
+          <p lang="en">A small tool made for personal use and shared as it is. Bug reports are welcome on <a href="https://github.com/yamadac/shotsaveclip/issues">GitHub</a>, but support is not guaranteed.</p>
+          <p lang="ja">個人で使うために作った小さな道具を、そのまま公開したものです。不具合の報告は <a href="https://github.com/yamadac/shotsaveclip/issues">GitHub</a> で歓迎しますが、サポートの約束はできません。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ShotSaveClip · MIT License</span>
+    <a href="https://github.com/yamadac/shotsaveclip"><span lang="en">Source code</span><span lang="ja">ソースコード</span></a>
+    <a href="https://github.com/yamadac/shotsaveclip/releases"><span lang="en">All releases</span><span lang="ja">リリース一覧</span></a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var button = document.getElementById('lang-switch');
+  var text = {
+    en: {
+      title: 'ShotSaveClip — save and copy a screenshot with one shortcut',
+      other: '日本語'
+    },
+    ja: {
+      title: 'ShotSaveClip — ショートカット1つで、スクリーンショットを保存してコピー',
+      other: 'English'
+    }
+  };
+  function stored() {
+    try { return localStorage.getItem('lang'); } catch (error) { return null; }
+  }
+  function apply(lang) {
+    root.setAttribute('data-lang', lang);
+    root.setAttribute('lang', lang);
+    document.title = text[lang].title;
+    button.textContent = text[lang].other;
+    button.setAttribute('lang', lang === 'ja' ? 'en' : 'ja');
+  }
+  function known(value) { return value === 'en' || value === 'ja'; }
+  var asked = new URLSearchParams(location.search).get('lang');
+  var saved = stored();
+  var lang = known(asked) ? asked
+    : known(saved) ? saved
+    : /^ja\b/i.test(navigator.language || '') ? 'ja' : 'en';
+  apply(lang);
+  button.addEventListener('click', function () {
+    lang = lang === 'ja' ? 'en' : 'ja';
+    try { localStorage.setItem('lang', lang); } catch (error) {}
+    apply(lang);
+  });
+})();
+</script>
+</body>
+</html>
