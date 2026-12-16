@@ -28,7 +28,7 @@ Requires macOS 13 or later, on Apple silicon or Intel.
 1. Download **ShotSaveClip.dmg** from the [latest release](https://github.com/yamadac/shotsaveclip/releases/latest), open it, and drag ShotSaveClip into Applications.
 2. Open ShotSaveClip. macOS shows a warning and does not open it, because the app is not notarized by Apple.
    Close the warning, open **System Settings › Privacy & Security**, scroll down to **Security**, and click **Open Anyway**
-   (on macOS 27: **Open**, then **Open Anyway**). The button is there for about an hour after you try to open the app.
+   (on macOS 27: **Open**, then **Open Anyway**). If macOS asks once more, choose **Open Anyway** again and enter your password. The button is there for about an hour after you try to open the app.
    This is needed only once. See [Apple's guide](https://support.apple.com/guide/mac-help/mh40616/mac).
 3. The settings window opens. Click **Grant Access…**, turn on ShotSaveClip under Screen Recording, and reopen the app when macOS asks.
 4. Press **⇧⌘2** and drag over the area you want.
